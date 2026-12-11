@@ -56,7 +56,7 @@ export const Route = createFileRoute("/requests/$id")({
   errorComponent: ({ error }: ErrorComponentProps) => (
     <main className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-3xl font-bold">This request could not be shown</h1>
-      <p className="mt-2">{error.message}</p>
+      <p className="mt-2">{error instanceof Error ? error.message : "Please go back to the queue and try again."}</p>
     </main>
   ),
 });
@@ -139,7 +139,7 @@ function RequestDetail() {
       </section>
 
       {d.label === "admin" && (
-        <section aria-labelledby="reply-heading" className="mt-6">
+        <section className="mt-6">
           <h2 id="reply-heading" className="text-xl font-bold">
             <label htmlFor="reply">Drafted reply</label>
           </h2>
