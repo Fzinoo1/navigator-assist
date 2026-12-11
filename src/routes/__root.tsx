@@ -11,6 +11,8 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { NavigatorProvider } from "../lib/navigator-store";
+import { PRACTICE_NAME } from "../lib/requests";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -81,11 +83,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Navigator Assist" },
+      { name: "description", content: "Clickable prototype for UK GP practice care navigators: sort online consultation requests with suggested labels. Invented data only." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Navigator Assist" },
+      { property: "og:description", content: "Clickable prototype for UK GP practice care navigators: sort online consultation requests with suggested labels. Invented data only." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -96,6 +98,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -111,6 +119,13 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <p
+          role="note"
+          className="border-b border-caution bg-caution-soft px-4 py-2 text-center text-sm font-semibold text-caution-foreground"
+        >
+          Prototype with invented data. Not a medical device. Navigators make every routing
+          decision.
+        </p>
         {children}
         <Scripts />
       </body>
@@ -118,13 +133,35 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+const navLink =
+  "rounded-md px-3 py-2 text-lg font-semibold text-primary-foreground underline-offset-4 hover:underline";
+const navLinkActive = { className: "bg-primary-strong underline" };
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <NavigatorProvider>
+        <header className="bg-primary text-primary-foreground">
+          <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="text-2xl leading-tight font-bold">Navigator Assist</p>
+              <p className="text-base opacity-90">{PRACTICE_NAME}</p>
+            </div>
+            <nav aria-label="Main" className="-mx-3 flex gap-1 sm:mx-0">
+              <Link to="/" className={navLink} activeProps={navLinkActive} activeOptions={{ exact: true, includeSearch: false }}>
+                Queue
+              </Link>
+              <Link to="/capacity" className={navLink} activeProps={navLinkActive}>
+                Capacity
+              </Link>
+            </nav>
+          </div>
+        </header>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+      </NavigatorProvider>
     </QueryClientProvider>
   );
 }

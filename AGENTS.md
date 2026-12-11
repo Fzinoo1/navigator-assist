@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Demo data and label-suggestion rules live in `src/lib/requests.ts`; decision logic is the pure reducer in `src/lib/navigator-state.ts` (tested in `src/test/navigator-rules.test.ts`). Why: routing rules stay testable without rendering.
+- Navigator decisions are in-memory React context (`src/lib/navigator-store.tsx`), provided in `__root.tsx`. Why: prototype with invented data, no backend.
+- The prototype banner is rendered in `RootShell` so error and not-found screens show it too.
+- Colors are tokens in `src/styles.css` (NHS palette); the focus style is unlayered there so it overrides component focus rings.
