@@ -62,8 +62,10 @@ function Capacity() {
   const decided = confirmed + overridden;
   const confirmedPct = Math.round((confirmed / decided) * 100);
   const overriddenPct = 100 - confirmedPct;
-  const redFlags =
-    EARLIER.redFlags + REQUESTS.filter((r) => r.suggestion.redFlagPhrase !== null).length;
+  const redFlagRequests = REQUESTS.filter((r) => r.suggestion.redFlagPhrase !== null);
+  const redFlags = EARLIER.redFlags + redFlagRequests.length;
+  const redFlagsPassed =
+    EARLIER.redFlags + redFlagRequests.filter((r) => decisionOf(r).sent).length;
 
   const lastIndex = RECEIVED_SO_FAR.length - 1;
   const rows: HourRow[] = HOURS.map((h, i) => {
@@ -92,7 +94,7 @@ function Capacity() {
         <Stat label="Received today" value={String(received)} note={`${limitPct}% of safe limit`} />
         <Stat label="Sorted" value={String(sorted)} />
         <Stat label="Waiting" value={String(waiting)} />
-        <Stat label="Red-flag matches" value={String(redFlags)} note="All shown to the duty GP" />
+        <Stat label="Red-flag matches" value={String(redFlags)} note={`${redFlagsPassed} passed on, ${redFlags - redFlagsPassed} waiting in the queue`} />
       </dl>
 
       <section aria-labelledby="chart-heading" className="mt-8">
@@ -102,6 +104,9 @@ function Capacity() {
         <p className="text-muted-foreground">
           Running totals at the end of each hour, against the safe limit of {SAFE_LIMIT} requests a
           day. {received} of {SAFE_LIMIT} received so far.
+        </p>
+        <p className="mt-2 text-muted-foreground sm:hidden">
+          Swipe the chart sideways to see the whole day.
         </p>
         <div className="-mx-4 mt-3 overflow-x-auto px-4">
           <div
